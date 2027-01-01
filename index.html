@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Car Deal Negotiator</title>
+  <meta name="description" content="Paste a car dealer's quote, see what's padded, and make dealers beat each other's offers. Free, and it runs in your browser." />
+  <meta property="og:title" content="Car Deal Negotiator" />
+  <meta property="og:description" content="Paste a dealer's quote, see what's padded, and make dealers beat each other's offers." />
+  <meta name="theme-color" content="#c6e8d8" />
+  <!-- The page may only talk to itself and to Claude. Nothing else can receive your data. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.anthropic.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the page</a>
+  <header class="top">
+    <div class="wrap">
+      <p class="brand">Car Deal Negotiator</p>
+      <h1>Let them fight over you</h1>
+      <p>Paste what each dealer says. See what it really costs, and get your reply written.</p>
+      <nav class="tabs" role="tablist" aria-label="What do you want to do?">
+        <button role="tab" id="tab-check" aria-controls="view-check" aria-selected="true">Check a quote</button>
+        <button role="tab" id="tab-compete" aria-controls="view-compete" aria-selected="false" tabindex="-1">Make dealers compete</button>
+        <button role="tab" id="tab-sign" aria-controls="view-sign" aria-selected="false" tabindex="-1">Before you sign</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <section role="tabpanel" id="view-check" aria-labelledby="tab-check"></section>
+    <section role="tabpanel" id="view-compete" aria-labelledby="tab-compete" hidden></section>
+    <section role="tabpanel" id="view-sign" aria-labelledby="tab-sign" hidden></section>
+  </main>
+  <footer class="wrap">
+    <p>Your quotes stay in this browser. If you turn on the AI, what you give it goes to Claude with your own key. The math is an estimate and can be off by a few dollars, so go by the final contract. This isn't financial advice.</p>
+    <p><a href="https://github.com/impriyansh/Car-Deal-Negotiator">Code and Claude plugin on GitHub</a> · <a href="privacy.html">Privacy</a></p>
+  </footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

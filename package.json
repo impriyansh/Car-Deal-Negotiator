@@ -1,0 +1,26 @@
+{
+  "name": "car-deal-negotiator",
+  "private": true,
+  "license": "MIT",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Check a car dealer's quote, then make dealers beat each other's offers.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "build:plugin": "rolldown src/cli.js --platform node --format esm --file plugin/skills/negotiate-car-deal/scripts/deal.mjs",
+    "test": "node --test test/*.test.js",
+    "check:ui": "node test/ui-check.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@fontsource/baloo-2": "^6.0.3",
+    "@fontsource/gochi-hand": "^6.0.0",
+    "@fontsource/nunito": "^6.0.2"
+  },
+  "devDependencies": {
+    "rolldown": "^1.6.0",
+    "vite": "^8.4.6"
+  }
+}

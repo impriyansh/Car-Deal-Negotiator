@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy, Car Deal Negotiator</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <style>
+    body { margin: 0; background: #c6e8d8; color: #16302a; font: 1.05rem/1.6 system-ui, sans-serif; }
+    main { max-width: 42rem; margin: 2rem auto; padding: 1.5rem clamp(1rem, 5vw, 2.5rem); background: #fff; border-radius: 1.25rem; }
+    h1, h2 { line-height: 1.2; }
+    a { color: #0b5c46; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Privacy</h1>
+    <p>Last changed January 1, 2027. This covers the Car Deal Negotiator web page and its Claude plugin.</p>
+    <p><strong>The short version:</strong> the people who made this never receive your data. There's no account, no tracking, no ads and no server of ours.</p>
+
+    <h2>The web page</h2>
+    <ul>
+      <li>The quotes, dealers and details you type are saved in your own browser. "Start over" erases the dealers and their offers. To delete everything, clear this site's data in your browser.</li>
+      <li>If you turn on the AI, the messages, photos and details you use it with go from your browser straight to Anthropic, with your own API key. Claude may also search the web for the car and your area. Anthropic's <a href="https://www.anthropic.com/legal/privacy">privacy policy</a> applies to that.</li>
+      <li>Your API key is forgotten when you close the tab, unless you ask the page to keep it. Then it's saved in your browser.</li>
+      <li>The page is hosted on GitHub Pages. GitHub sees your IP address when you visit, like any web host. See <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's privacy statement</a>.</li>
+    </ul>
+
+    <h2>The Claude plugin</h2>
+    <ul>
+      <li>It keeps the car you want, your ZIP code, your first name, the dealers, their quotes and the messages sent in one file on your computer, <code>car-deal.json</code>. Delete the file to delete all of it.</li>
+      <li>It sends messages to dealers from your own email, or through their web forms, only after you approve them. A form gets your name and email. Your phone number goes only if you agree. What a dealer does with that is up to the dealer's own privacy policy.</li>
+      <li>It searches the web for the car and your area.</li>
+      <li>The conversation itself is handled by Claude, under your own Claude account and settings.</li>
+    </ul>
+
+    <h2>Questions</h2>
+    <p>Ask in the <a href="https://github.com/impriyansh/Car-Deal-Negotiator/issues">issues on GitHub</a>. They're public, so leave out personal details.</p>
+    <p><a href="./">Back to the page</a></p>
+  </main>
+</body>
+</html>

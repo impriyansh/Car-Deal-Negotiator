@@ -1,0 +1,15 @@
+{
+  "name": "car-deal-negotiator",
+  "displayName": "Car Deal Negotiator",
+  "version": "1.0.0",
+  "description": "Finds dealers near you, asks for quotes, and keeps asking them to beat the best real offer until nobody can. You approve every message.",
+  "author": { "name": "impriyansh", "url": "https://github.com/impriyansh" },
+  "homepage": "https://impriyansh.github.io/Car-Deal-Negotiator/",
+  "repository": "https://github.com/impriyansh/Car-Deal-Negotiator",
+  "documentationUrl": "https://github.com/impriyansh/Car-Deal-Negotiator/blob/main/plugin/README.md",
+  "supportUrl": "https://github.com/impriyansh/Car-Deal-Negotiator/issues",
+  "privacyPolicyUrl": "https://impriyansh.github.io/Car-Deal-Negotiator/privacy.html",
+  "icon": "./icon.png",
+  "license": "MIT",
+  "keywords": ["car", "lease", "negotiation", "dealers", "quotes"]
+}

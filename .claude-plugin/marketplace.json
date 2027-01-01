@@ -1,0 +1,8 @@
+{
+  "name": "car-deal-negotiator",
+  "description": "A Claude plugin that gets car dealers to beat each other's offers.",
+  "owner": { "name": "impriyansh" },
+  "plugins": [
+    { "name": "car-deal-negotiator", "source": "./plugin", "description": "Finds dealers near you, asks for quotes, and keeps asking them to beat the best real offer until nobody can." }
+  ]
+}
