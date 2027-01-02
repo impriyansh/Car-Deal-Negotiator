@@ -1,11 +1,14 @@
 // Opens the built page in a real browser and uses it like a person would.
 // Run `npm run build` first. It needs Playwright and its Chromium browser.
+// It uses Chromium. Set BROWSER=webkit to use the engine behind Safari, which lays some things out differently.
 // Claude is replaced by canned answers here, so this never spends money.
 import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
+import { layoutProblems } from "./layout.mjs";
 
-const { chromium } = createRequire(import.meta.url)("playwright");
+const engine = process.env.BROWSER || "chromium";
+const browserType = createRequire(import.meta.url)("playwright")[engine];
 const PORT = 4187;
 const URL = `http://127.0.0.1:${PORT}/`;
 const shots = process.env.SHOTS; // a folder to save pictures in, if you want them
@@ -15,7 +18,7 @@ let up = false;
 for (let i = 0; i < 50 && !up; i++) up = await fetch(URL).then(() => true, () => new Promise((r) => setTimeout(r, 100, false)));
 if (!up) { console.log("The page didn't start. Run `npm run build` first."); server.kill(); process.exit(1); }
 
-const browser = await chromium.launch();
+const browser = await browserType.launch();
 const problems = [];
 let failed = 0;
 const only = process.argv[2]; // part of a name, to run just those checks
@@ -24,7 +27,7 @@ const running = [];
 // Every check gets its own clean browser window, so they can all run at once.
 const check = (name, size, steps) => { if (!only || name.includes(only)) running.push(run(name, size, steps)); };
 async function run(name, size, steps) {
-  const context = await browser.newContext({ viewport: size, permissions: ["clipboard-read", "clipboard-write"] });
+  const context = await browser.newContext({ viewport: size, ...(engine === "chromium" ? { permissions: ["clipboard-read", "clipboard-write"] } : {}) });
   const page = await context.newPage();
   page.setDefaultTimeout(15000);
   page.on("pageerror", (e) => problems.push(`${name}: ${e.message}`));
@@ -53,6 +56,7 @@ const sees = (page, text) => page.getByText(text).first().waitFor();
 const unfold = (page) => page.locator(".setup").evaluate((d) => { d.open = true; });
 async function addDealer(page, name, extra = {}) {
   await unfold(page);
+  await page.locator(".by-hand").evaluate((d) => { d.open = true; });
   await page.getByLabel("Dealer's name").fill(name);
   if (extra.email) await page.getByLabel("Email", { exact: true }).fill(extra.email);
   if (extra.site) await page.getByLabel("Website or contact form").fill(extra.site);
@@ -71,24 +75,30 @@ async function reply(page, name, text) {
   await card.getByRole("button", { name: /Save this offer|Mark them out|Save it as an answer/ }).click();
 }
 
-// ---------- No sideways scrolling, and buttons big enough to tap ----------
+// ---------- No sideways scrolling, no squeezed or overlapping words, and buttons big enough to tap ----------
 async function fits(page, where) {
   const wider = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   assert.ok(wider <= 0, `${where} is ${wider}px too wide`);
   const small = await page.evaluate(() => [...document.querySelectorAll("button:not(.link):not(.x), a.button")].filter((b) => b.offsetParent && b.getBoundingClientRect().height < 43).map((b) => b.textContent));
   assert.deepEqual(small, [], `${where} has small buttons`);
+  assert.deepEqual(await page.evaluate(layoutProblems), [], `${where} has words that don't fit`);
 }
 for (const width of [320, 375, 430, 768, 1024, 1440]) {
   check(`fits at ${width}`, { width, height: 800 }, async (page) => {
     await fits(page, "first page");
+    await tab(page, "Make dealers compete"); await fits(page, "empty board"); await tab(page, "Check a quote");
     await click(page, "Try a sample lease"); await fits(page, "lease");
     await click(page, "Try a sample purchase"); await fits(page, "purchase");
     await page.getByLabel("Paste a dealer's quote").fill("Lease 36 months, 10,000 miles per year, $500 a month including tax, $2,000 due at signing"); await click(page, "Check this quote");
     await click(page, "Make other dealers beat this"); await fits(page, "board with one offer");
     await addDealer(page, "A dealer with a very long name that goes on and on of Springfield", { email: "sales.department.with.a.long.address@example.com", site: "example.com/contact" });
     await fits(page, "board with dealers");
-    await click(page, "Watch an example"); await page.locator("#demo-row .main").click(); await page.locator("#demo-row .main").click(); await fits(page, "example");
+    await click(page, "Watch an example"); await fits(page, "example");
+    for (let step = 1; await page.locator("#demo-row .main").count(); step++) { await page.locator("#demo-row .main").click(); await fits(page, `example, step ${step}`); }
     await tab(page, "Before you sign"); await fits(page, "before you sign");
+    await page.getByLabel("The final paperwork").first().fill("36 months, 10,000 miles per year\nMonthly payment: $589 including tax\nTotal due at signing: $2,000\nFabric protection: $399");
+    await page.getByRole("button", { name: "Read it" }).last().click(); await fits(page, "the final paperwork");
+    await click(page, "Use my best offer"); await fits(page, "the finished comparison");
   });
 }
 
@@ -105,7 +115,8 @@ check("lease check and reply", phone, async (page) => {
   await page.getByLabel(/ready to go ahead/).check();
   assert.match(await box.inputValue(), /ready to move forward/);
   await click(page, "Copy the reply");
-  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await box.inputValue());
+  // Safari copies fine but never lets a test read the clipboard back.
+  if (engine === "chromium") assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await box.inputValue());
 });
 check("editing a number changes the answer", wide, async (page) => {
   await click(page, "Try a sample lease");
@@ -168,7 +179,7 @@ check("a long link doesn't widen the page, and removing the last dealer brings t
   await addDealer(page, "Solo");
   await page.locator(".setup > summary").click();
   await click(page, "Remove");
-  await page.getByLabel("Dealer's name").waitFor();
+  await page.getByRole("button", { name: "Find dealers near me", exact: true }).waitFor();
 });
 check("the example plays to the end and gives back my own board", phone, async (page) => {
   await tab(page, "Make dealers compete");
@@ -259,6 +270,40 @@ check("the privacy page opens and fits", phone, async (page) => {
   await page.getByRole("heading", { name: "Privacy", exact: true }).waitFor();
   await fits(page, "privacy");
 });
+check("the page says what to do after the car is filled in", wide, async (page) => {
+  await tab(page, "Make dealers compete");
+  await page.getByLabel("Make", { exact: true }).fill("Toyota");
+  const height = (label) => page.getByLabel(label, { exact: true }).evaluate((el) => Math.round(el.getBoundingClientRect().height));
+  assert.ok(Math.abs(await height("Ask for an answer in") - await height("Make")) <= 2, "the menu is as tall as the other fields");
+  await click(page, "Next: find dealers near me");
+  await sees(page, "Fill in your 5-digit ZIP code first.");
+  await addDealer(page, "North");
+  assert.equal(await page.getByRole("button", { name: "Next: find dealers near me" }).isVisible(), false);
+  await sees(page, "1 message to send");
+});
+for (const size of [phone, wide]) check(`finds dealers near a ZIP code without a key, at ${size.width}`, size, async (page) => {
+  await tab(page, "Make dealers compete");
+  for (const [k, v] of [["Make", "Audi"], ["Model", "A5"], ["ZIP code", "98104"]]) await page.getByLabel(k, { exact: true }).fill(v);
+  await click(page, "Next: find dealers near me");
+  await sees(page, /Audi dealers within 50 miles/);
+  await fits(page, "the list of dealers");
+  const all = await page.locator(".nearby input").count();
+  assert.ok(all >= 3);
+  await page.locator(".nearby input").last().uncheck();
+  await click(page, `Add these ${all - 1} dealers`);
+  assert.equal(await page.locator(".person").count(), all - 1);
+  await sees(page, `${all - 1} messages to send`);
+  await dealer(page, "Audi Bellevue");
+  await sees(page, /1533 120th Ave NE, Bellevue, WA 98005/);
+  await sees(page, "(425) 249-7388");
+  await fits(page, "a dealer from the list");
+  await unfold(page);
+  await click(page, "Find dealers near me");
+  await sees(page, "1 Audi dealer within 50 miles");
+  await page.getByLabel("Make", { exact: true }).fill("Tesla");
+  await click(page, "Find dealers near me");
+  await sees(page, /set price/);
+});
 check("keyboard moves between the tabs", wide, async (page) => {
   await page.getByRole("tab", { name: "Check a quote" }).focus();
   await page.keyboard.press("ArrowRight");
@@ -288,7 +333,7 @@ async function fakeClaude(context, answers) {
 }
 async function turnOnAi(page) {
   await tab(page, "Make dealers compete");
-  await page.getByText("Use my Claude key").click();
+  await page.getByText("Advanced: use a Claude API key here").click();
   await page.getByLabel("Claude API key").fill("sk-ant-test");
   await click(page, "Turn on the AI");
   await sees(page, "AI agent: on");
