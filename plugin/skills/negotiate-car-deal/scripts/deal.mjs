@@ -1106,7 +1106,7 @@ const TACTICS = [
 		look: /\b(give (?:me|us) a call|call me|quick call|hop on|(?:best|good|cell) (?:phone )?number (?:to|for)|(?:what(?:'s| is)|send me|share) (?:your|a good|the best) (?:phone |cell |mobile )?number|your phone number|good time to (?:call|talk|chat))\b/i,
 		means: "A number said on the phone is easy to change later. A written one isn't.",
 		say: "I'd rather keep it in writing so I don't mix up quotes. Email or text works great.",
-		source: ["Edmunds", "https://www.edmunds.com/car-buying/negotiating-101.html"]
+		source: ["FTC", "https://consumer.ftc.gov/articles/financing-or-leasing-car"]
 	},
 	{
 		id: "payment",
@@ -1122,7 +1122,7 @@ const TACTICS = [
 		look: /\b(today only|only good (?:for )?today|good (?:through|until) (?:today|tonight)|by end of day|expires? (?:today|tonight)|won'?t last)\b/i,
 		means: "It may be true at the end of a month. It's also a way to stop you from asking around.",
 		say: "Thanks for letting me know. If it's the best offer once I've heard from everyone, I'll move fast. Can you put it in writing?",
-		source: ["AARP", "https://www.aarp.org/auto/car-buying/insider-secrets-from-top-car-salesman/"]
+		source: ["Edmunds", "https://www.edmunds.com/car-buying/when-you-shouldnt-sleep-on-a-car-deal.html"]
 	},
 	{
 		id: "final",
@@ -1144,9 +1144,9 @@ const TACTICS = [
 		id: "already-on",
 		heard: "The add-ons are already on the car",
 		look: /\b(already (?:on|installed|added)|pre-?installed|every (?:car|vehicle) (?:comes|has)|can'?t (?:remove|take (?:it|them|that) off)|mandatory|required package)\b/i,
-		means: "You don't have to pay for extras you didn't ask for. They can leave it on and drop the charge.",
+		means: "You don't have to pay for extras you don't want, whatever they say is required. Ask them to drop the charge.",
 		say: "That's fine, you can leave it on. I just won't pay extra for it. Can you take the charge off, or find me one without it?",
-		source: ["FTC", "https://consumer.ftc.gov/articles/financing-or-leasing-car"]
+		source: ["FTC", "https://consumer.ftc.gov/consumer-alerts/2024/08/car-dealerships-cant-charge-you-add-ons-you-dont-want"]
 	},
 	{
 		id: "credit",
@@ -1154,7 +1154,7 @@ const TACTICS = [
 		look: /\b(credit (?:app|application|check|score)|run your credit|social security|ssn|pre-?qual)/i,
 		means: "They don't need this to give you a price. It can come after you've picked a dealer.",
 		say: "I'll do the credit application once we've agreed on the numbers. For now, please quote it with top-tier credit.",
-		source: ["FTC", "https://consumer.ftc.gov/articles/financing-or-leasing-car"]
+		source: ["Jalopnik", "https://jalopnik.com/1733417642"]
 	},
 	{
 		id: "trade",
@@ -1162,7 +1162,7 @@ const TACTICS = [
 		look: /\b(trade[- ]?in|trading (?:in|anything)|have a trade)\b/i,
 		means: "Mixing your old car into the deal makes both prices harder to see.",
 		say: "Let's settle the price of this car first. We can talk about my old one after that.",
-		source: ["AARP", "https://www.aarp.org/auto/car-buying/insider-secrets-from-top-car-salesman/"]
+		source: ["FTC", "https://consumer.ftc.gov/articles/financing-or-leasing-car"]
 	},
 	{
 		id: "sold",

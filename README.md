@@ -97,8 +97,11 @@ The list has about 18,000 US stores that sell new cars. It's made from the open 
 ## Where the advice comes from
 
 - [FTC: financing or leasing a car](https://consumer.ftc.gov/articles/financing-or-leasing-car)
+- [FTC: dealers can't charge you for add-ons you don't want](https://consumer.ftc.gov/consumer-alerts/2024/08/car-dealerships-cant-charge-you-add-ons-you-dont-want)
 - [Edmunds: negotiating 101](https://www.edmunds.com/car-buying/negotiating-101.html)
-- [AARP: insider secrets from a car salesman](https://www.aarp.org/auto/car-buying/insider-secrets-from-top-car-salesman/)
+- [Edmunds: when a deal really does end today](https://www.edmunds.com/car-buying/when-you-shouldnt-sleep-on-a-car-deal.html)
+- [Jalopnik: dealers don't need your credit to give you a price](https://jalopnik.com/1733417642)
+- [AARP: insider secrets from a car salesman](https://www.aarp.org/auto/car-buying/insider-secrets-from-top-car-salesman/), for cars that turn out to be "sold"
 
 These projects had ideas worth learning from. No code was copied.
 

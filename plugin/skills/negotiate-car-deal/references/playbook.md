@@ -47,4 +47,10 @@ The end of the month, the quarter and the year can help, because many dealers ha
 
 ## Where this advice comes from
 
-[FTC: financing or leasing a car](https://consumer.ftc.gov/articles/financing-or-leasing-car), [Edmunds: negotiating 101](https://www.edmunds.com/car-buying/negotiating-101.html) and [AARP: insider secrets](https://www.aarp.org/auto/car-buying/insider-secrets-from-top-car-salesman/).
+- **Price in writing before you visit, and the trade-in last:** [FTC: financing or leasing a car](https://consumer.ftc.gov/articles/financing-or-leasing-car)
+- **Add-ons:** [FTC: dealers can't charge you for add-ons you don't want](https://consumer.ftc.gov/consumer-alerts/2024/08/car-dealerships-cant-charge-you-add-ons-you-dont-want)
+- **The payment question, a final price, and proof of another offer:** [Edmunds: negotiating 101](https://www.edmunds.com/car-buying/negotiating-101.html)
+- **"Only good today":** [Edmunds: when you shouldn't sleep on a car deal](https://www.edmunds.com/car-buying/when-you-shouldnt-sleep-on-a-car-deal.html)
+- **The end of the month and year:** [Edmunds: when is the best time to buy](https://www.edmunds.com/car-buying/when-to-buy-your-next-car.html)
+- **No credit application before a price:** [Jalopnik](https://jalopnik.com/1733417642)
+- **"That one's sold":** [AARP: insider secrets](https://www.aarp.org/auto/car-buying/insider-secrets-from-top-car-salesman/)
