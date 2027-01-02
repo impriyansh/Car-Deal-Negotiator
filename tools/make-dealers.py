@@ -18,7 +18,7 @@ import pyarrow.compute as pc
 import pyarrow.fs as fs
 import pyarrow.parquet as pq
 
-OUT = "public/dealers"
+OUT = os.environ.get("OUT", "public/dealers")
 options = {"proxy_options": os.environ["HTTPS_PROXY"]} if os.environ.get("HTTPS_PROXY") else {}
 if os.environ.get("SSL_CERT_FILE"): options["tls_ca_file_path"] = os.environ["SSL_CERT_FILE"]
 store = fs.S3FileSystem(anonymous=True, region="us-west-2", **options)
@@ -200,18 +200,29 @@ def save(name, data):
 def to_row(s):
     return [s["name"], s["street"], s["city"], s["state"], s["zip"], round(s["lat"], 3), round(s["lon"], 3), s["phone"], s["site"] and f"https://{s['site']}", s["email"]]
 
+def check(rows):
+    """Stop before saving when something went wrong, such as half the map missing."""
+    for make, new in rows.items():
+        try: old = len(json.load(open(f"{OUT}/{slug(make)}.json")))
+        except FileNotFoundError: continue
+        if len(new) < old * .8: sys.exit(f"{make} went from {old} stores to {len(new)}. Nothing was saved.")
+
+def slug(make): return re.sub(r"\W+", "-", make.lower())
+
 def main():
     places, zips = read_map()
     places = places[(places.confidence >= .6) & (places.operating_status.fillna("open") == "open")]
     stores, before = [s for s in map(to_store, places.itertuples()) if s], None
     # A merged store can sell more makes than either listing said, so look again until nothing changes.
     while len(stores) != before: before, stores = len(stores), merge(stores)
-    os.makedirs(OUT, exist_ok=True)
-    for make in IN_NAME:
-        rows = sorted(to_row(s) for s in stores if make in s["makes"])
-        save(re.sub(r"\W+", "-", make.lower()), sorted(rows, key=lambda r: (r[3], r[2], r[0])))
-        print(make, len(rows))
+    rows = {make: sorted((to_row(s) for s in stores if make in s["makes"]), key=lambda r: (r[3], r[2], r[0], r[1])) for make in IN_NAME}
     centers = zip_centers(zips)
+    check(rows)
+    if len(centers) < 30000: sys.exit(f"Only {len(centers)} ZIP codes. Nothing was saved.")
+    os.makedirs(OUT, exist_ok=True)
+    for make, stores_of in rows.items():
+        save(slug(make), stores_of)
+        print(make, len(stores_of))
     for digit in "0123456789":
         save(f"zip-{digit}", {code: [round(r.lat, 2), round(r.lon, 2)] for code, r in centers[centers.index.str.startswith(digit)].iterrows()})
     save("updated", {"release": RELEASE, "stores": len(stores)})

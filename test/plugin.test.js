@@ -1,6 +1,7 @@
 import test, { after } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFile, execFileSync, spawnSync } from "node:child_process";
+import { createServer } from "node:http";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -74,4 +75,26 @@ test("a dealer who never answers can't keep the plugin waiting forever", () => {
   assert.equal(a.state, "waiting");
   const hours = (Date.parse(a.replyBy) - Date.now()) / 3600000;
   assert.ok(hours > 47 && hours <= 48);
+});
+
+test("it looks in the page's dealer list without sending the ZIP code", async () => {
+  const asked = [];
+  const server = createServer((q, a) => {
+    asked.push(q.url);
+    try { a.end(readFileSync(`public/dealers${q.url}`)); } catch { a.writeHead(404).end(); }
+  });
+  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+  const near = (where, input) => new Promise((done) => {
+    const p = execFile(process.execPath, [SCRIPT, "near"], { env: { ...process.env, CAR_DEAL_LIST: where } }, (error, out, err) => done({ error, out, err }));
+    p.stdin.end(JSON.stringify(input));
+  });
+  const address = `http://127.0.0.1:${server.address().port}`;
+  const { out } = await near(address, { make: "Toyota", zip: "62701", radius: 50 });
+  const { listFrom, dealers } = JSON.parse(out);
+  assert.match(listFrom, /20\d\d$/);
+  assert.ok(dealers.length && dealers.every((d) => d.name && d.miles <= 50));
+  assert.ok(asked.length === 3 && !asked.some((url) => url.includes("62701")), asked.join());
+  server.close();
+  const broken = await near("http://127.0.0.1:9", { make: "Toyota", zip: "62701" });
+  assert.match(broken.err, /didn't load/);
 });

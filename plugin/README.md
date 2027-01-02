@@ -20,14 +20,16 @@ In the Claude app: open Customize, then Plugins, choose Add, then Add marketplac
 ## What it works with
 
 - **Email:** connect Gmail or another mailbox in Claude so it can send and read replies. Without one, it writes the messages and you send them.
-- **Dealer web forms:** Claude fills them in if it has a browser, such as Claude in Chrome. If not, you get the link and the text to paste.
-- **Node.js:** runs the small script that does the math. It works offline and sends nothing anywhere.
+- **Hourly reply check:** if you say yes and your app can run scheduled tasks, Claude looks for dealer replies once an hour and drafts the answers. It never sends anything by itself, and it stops when the deal is done or you say so.
+- **Dealer web forms:** Claude fills them in if it has a browser, such as Claude in Chrome. It tells you what each form makes you agree to before it asks for your yes. If not, you get the link and the text to paste.
+- **Node.js:** runs the small script that does the math. It works offline, except for one thing: it can download the web page's dealer list, to check that the search didn't miss anyone.
 
 ## What happens to your data
 
 - **Saved on your computer:** the car you want, your ZIP code, your first name, the dealers, their quotes and what was sent. It's all in one file, `car-deal.json`, in your working folder. Delete the file and it's gone.
 - **Sent to dealers, after you say yes:** the messages you approved. A web form also gets your name and email. Your phone number goes only if you agree to it for that form.
 - **Searched on the web:** the car, and your area, to find dealers, offers and the local tax rate.
+- **Downloaded from the web page:** the list of dealers for your make. Your ZIP code isn't sent.
 - **Seen by Claude:** everything in the conversation, like any other chat. Your own Claude settings decide how long it's kept.
 
 The people who made this plugin get none of it. There's no account, no tracking and no server. The full text is in the [privacy policy](https://impriyansh.github.io/Car-Deal-Negotiator/privacy.html).
