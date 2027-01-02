@@ -2,18 +2,21 @@
 // The Claude plugin uses it, so Claude never has to do sums in its head.
 //
 //   node deal.mjs <command> [board.json] < input.json
+import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, renameSync, existsSync } from "node:fs";
 import { checkQuote, ifTheySayYes, comparePaperwork } from "./checks.js";
 import { readQuote, newPart } from "./reader.js";
 import { readBoard, addOffer, markAsked, markOut, markIn, markGone, markReplied, scoreOffer } from "./rounds.js";
 import { firstMessage, beatMessage, missingMessage, againMessage, acceptMessage, offerLine } from "./messages.js";
 import { spotTactics } from "./tactics.js";
+import { findNearby, listDate } from "./dealers.js";
 
 const HELP = `Commands. Input is JSON on stdin unless it says otherwise.
   read                  stdin is a dealer's message as plain text. Pulls out the numbers
   check                 { quote, baseMoneyFactor?, residualForMiles?, bankApr? }. What's padded, and what each fix saves
   whatif                { quote, findingIds: [] }. The new payment or price if they say yes
   paperwork             { agreed, paper }. Compares two quotes line by line
+  near                  { make, zip, radius }. Dealers in the saved list, nearest first. Needs the internet
   start   board.json    { want: { kind, year, make, model, trim, packages, color, zip, radius, months, miles, taxRate, name } }
   dealers board.json    [{ name, city?, email?, website?, contactPage? }]. Adds dealers and skips ones it has
   status  board.json    no input. Who's winning, and the message each dealer should get next
@@ -78,7 +81,26 @@ function status(board) {
   };
 }
 
+// The list is on the web page. We only ask for the make's file and a big group of ZIP codes,
+// so the person's own ZIP code isn't sent.
+const LIST = process.env.CAR_DEAL_LIST ?? "https://impriyansh.github.io/Car-Deal-Negotiator/dealers";
+async function fromList(name) {
+  const url = `${LIST}/${name}.json`;
+  try {
+    const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
+    if (r.ok) return await r.json();
+  } catch { /* Node can't get through some company networks, and curl often can. */ }
+  return JSON.parse(execFileSync("curl", ["-fsS", "--max-time", "15", url], { encoding: "utf8", maxBuffer: 2e7, stdio: ["ignore", "pipe", "ignore"] }));
+}
+
 const commands = {
+  async near() {
+    const { make, zip, radius } = input();
+    try {
+      const [dealers, listed] = await Promise.all([findNearby({ make, zip: String(zip ?? ""), radius: Number(radius) || 50 }, fromList), listDate(fromList).catch(() => null)]);
+      print({ listFrom: listed, dealers: dealers.map((d) => ({ ...d, miles: Math.round(d.miles) })) });
+    } catch (e) { fail(e.message); }
+  },
   read() {
     const text = newPart(stdin());
     const { quote, unread, found } = readQuote(text);
@@ -152,4 +174,4 @@ const commands = {
 };
 
 if (!Object.hasOwn(commands, command)) fail(`I don't know "${command}".\n${HELP}`);
-commands[command]();
+await commands[command]();

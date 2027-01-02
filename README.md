@@ -92,7 +92,7 @@ tools/            makes that list
 
 ## Where the dealer list comes from
 
-The list has about 18,000 US stores that sell new cars. It's made from the open [Overture Maps](https://overturemaps.org) places data by [make-dealers.py](tools/make-dealers.py), and the [sources and licenses](public/dealers/SOURCES.md) are next to it. It comes with the page, so your ZIP code never leaves your browser. About one store in eight has a shared sales email in the data. For the rest you get the website or phone number, and the message goes in their contact form. The list isn't complete, and some stores may have moved or closed.
+The list has about 18,000 US stores that sell new cars. It's made from the open [Overture Maps](https://overturemaps.org) places data by [make-dealers.py](tools/make-dealers.py), and the [sources and licenses](public/dealers/SOURCES.md) are next to it. It comes with the page, so your ZIP code never leaves your browser. About one store in eight has a shared sales email in the data. For the rest you get the website or phone number, and the message goes in their contact form. GitHub rebuilds the list every month, and stops if it comes out much smaller than before. It isn't complete, and some stores may have moved or closed.
 
 ## Where the advice comes from
 

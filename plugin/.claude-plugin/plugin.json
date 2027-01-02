@@ -1,7 +1,7 @@
 {
   "name": "car-deal-negotiator",
   "displayName": "Car Deal Negotiator",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Finds dealers near you, asks for quotes, and keeps asking them to beat the best real offer until nobody can. You approve every message.",
   "author": { "name": "impriyansh", "url": "https://github.com/impriyansh" },
   "homepage": "https://impriyansh.github.io/Car-Deal-Negotiator/",
