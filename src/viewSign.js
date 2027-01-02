@@ -32,8 +32,8 @@ export function showSign(root, { agreed }) {
     out.hidden = false;
     fill(out,
       h("h2", {}, bad.length ? `${bad.length} ${bad.length === 1 ? "line needs" : "lines need"} an answer before you sign` : "Everything that's listed matches or is better"),
-      h("div", { class: "scroll" }, h("table", {}, h("thead", {}, h("tr", {}, ...["Line", "Agreed", "Paperwork", ""].map((t) => h("th", { scope: "col" }, t)))),
-        h("tbody", {}, ...rows.map((r) => h("tr", { class: bad.includes(r) ? "bad" : r.state }, h("th", { scope: "row" }, r.label), h("td", {}, show(r.key, r.agreed)), h("td", {}, show(r.key, r.paper)), h("td", { class: bad.includes(r) ? "pen" : "" }, r.note ?? WORDS[r.state])))))),
+      h("div", { class: "scroll" }, h("table", { role: "table" }, h("thead", { role: "rowgroup" }, h("tr", { role: "row" }, ...["Line", "Agreed", "Paperwork", ""].map((t) => h("th", { role: "columnheader", scope: "col" }, t)))),
+        h("tbody", { role: "rowgroup" }, ...rows.map((r) => h("tr", { role: "row", class: bad.includes(r) ? "bad" : r.state }, h("th", { role: "rowheader", scope: "row" }, r.label), h("td", { role: "cell" }, show(r.key, r.agreed)), h("td", { role: "cell" }, show(r.key, r.paper)), h("td", { role: "cell", class: bad.includes(r) ? "pen" : "" }, r.note ?? WORDS[r.state])))))),
       h("p", { class: "hint" }, "Also read the contract itself. Check the name, the VIN, the miles per year, and that no extra was added on a separate page."));
   }
 

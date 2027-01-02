@@ -21,8 +21,12 @@ jobs:
       - run: npm test
       - run: npm run build
       # The browser is only needed here, so it isn't part of the project's own packages.
-      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium webkit
       - run: npm run check:ui
+      # The same checks again in the engine behind Safari.
+      - run: npm run check:ui
+        env:
+          BROWSER: webkit
       - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:

@@ -6,6 +6,8 @@ import { carName, firstMessage, beatMessage, missingMessage, againMessage, accep
 import { listOf } from "./checks.js";
 import { readReply } from "./replies.js";
 import { newPart } from "./reader.js";
+import { findNearby, listDate } from "./dealers.js";
+import { REPO } from "./links.js";
 import { spotTactics } from "./tactics.js";
 import { quoteForm, parse } from "./quoteForm.js";
 import { face } from "./faces.js";
@@ -136,7 +138,9 @@ export function showCompete(root, { onCheck }) {
         input("packages", "Packages and must-haves", { hint: "cold weather package", wide: true }), input("color", "Color", { hint: "any" }),
         w.kind !== "buy" && input("months", "Months", { number: true }), w.kind !== "buy" && input("miles", "Miles a year", { number: true }), w.kind !== "buy" && input("taxRate", "Your tax rate, %", { number: true, hint: "8" }),
         input("zip", "ZIP code", { inputmode: "numeric", maxlength: 5 }), input("radius", "How far you'd drive, miles", { number: true }), input("name", "First name for messages", { hint: "optional" }),
-        h("div", { class: "field" }, h("label", { for: dayId }, "Ask for an answer in"), h("select", { id: dayId, onchange: (e) => { board.replyIn = Number(e.target.value); save(); draw(); } }, ...[[1, "1 day"], [2, "2 days"], [3, "3 days"], [0, "No deadline"]].map(([v, t]) => h("option", { value: v, selected: v === board.replyIn }, t)))))));
+        h("div", { class: "field" }, h("label", { for: dayId }, "Ask for an answer in"), h("select", { id: dayId, onchange: (e) => { board.replyIn = Number(e.target.value); save(); draw(); } }, ...[[1, "1 day"], [2, "2 days"], [3, "3 days"], [0, "No deadline"]].map(([v, t]) => h("option", { value: v, selected: v === board.replyIn }, t))))),
+      // Shown until the first dealer is added.
+      h("button", { class: "next-step", onclick: () => { const go = find.querySelector(".look-up"); go.closest(".card").scrollIntoView(); go.click(); } }, "Next: find dealers near me")));
   }
 
   // ---------- The AI ----------
@@ -155,12 +159,15 @@ export function showCompete(root, { onCheck }) {
       if (!loadKey()) return toast("This browser won't hold on to the key. Try a normal window.");
       keyChanged();
     };
-    fill(ai, h("section", { class: "card ai" }, h("h2", {}, key ? "AI agent: on" : "Let Claude do the work"),
+    fill(ai, h("section", { class: "card ai" }, h("h2", {}, key ? "AI agent: on" : "Let Claude do it all"),
       key
         ? [h("p", {}, "Claude can find dealers, read replies and photos, and write the next message. You still send everything yourself."),
           h("button", { onclick: () => { running?.abort(); saveKey("", false); keyChanged(); } }, "Turn off and forget my key")]
-        : [h("p", {}, "The board works without AI. With your own Claude key, Claude also finds dealers and listed deals, reads messy replies and photos, and picks the next move."),
-          h("details", {}, h("summary", {}, "Use my Claude key"),
+        : [h("p", {}, "This page is free and doesn't need AI. If you already have Claude, add the free plugin and Claude runs the whole thing: it sends the messages you approve, reads the replies and keeps the bidding going. There's no key to set up and no credits to buy."),
+          h("ol", { class: "steps" }, h("li", {}, "In the Claude app, open Customize, then Plugins."), h("li", {}, "Choose Add, then Add marketplace, and paste ", h("b", {}, `github.com/${REPO}`)), h("li", {}, "Tell Claude which car you want and how far you'd drive.")),
+          h("div", { class: "row small" }, h("button", { onclick: () => copyText(`https://github.com/${REPO}`) }, "Copy the address"), h("a", { class: "button", href: `https://github.com/${REPO}#the-claude-plugin`, target: "_blank", rel: "noopener" }, "More about the plugin")),
+          h("details", {}, h("summary", {}, "Advanced: use a Claude API key here"),
+            h("p", {}, "With a key, Claude also reads messy replies and photos on this page, and picks the next move."),
             h("div", { class: "field wide" }, h("label", { for: id }, "Claude API key"), box),
             h("label", { class: "check", for: keep }, keepBox, "Remember it on this device (skip this on a shared computer)"),
             h("button", { class: "main", onclick: turnOn }, "Turn on the AI"),
@@ -217,9 +224,9 @@ export function showCompete(root, { onCheck }) {
       ? h("div", { class: "card demo" }, h("p", {}, h("b", {}, "This is an example. "), "The dealers, the car and the prices are made up."), h("div", { class: "row", id: "demo-row" }), h("p", { class: "sr", id: "demo-said", "aria-live": "polite" }))
       : h("div", { class: "card intro crowd" }, h("div", { class: "lineup", "aria-hidden": "true" }, face(4, "happy"), face(5, "worried"), face(6, "worried"), face(7, "out")),
         h("p", { class: "big" }, "Ask every dealer to beat the best offer, until nobody can"),
-        h("p", {}, "Add dealers, send the first message, and paste in what they say. The board compares every offer on one all-in number and writes the next message."),
+        h("p", {}, "Find dealers near you, send the first message, and paste in what they say. The board compares every offer on one all-in number and writes the next message."),
         h("div", { class: "row" }, h("button", { class: "main", onclick: startDemo }, "Watch an example"),
-          h("a", { class: "button", href: "https://github.com/impriyansh/Car-Deal-Negotiator#the-claude-plugin", target: "_blank", rel: "noopener" }, "Have Claude run it all (plugin)"))));
+          h("a", { class: "button", href: `https://github.com/${REPO}#the-claude-plugin`, target: "_blank", rel: "noopener" }, "Have Claude run it all (plugin)"))));
   }
 
   function drawStatus(now) {
@@ -303,7 +310,8 @@ export function showCompete(root, { onCheck }) {
     const newest = r.offers.at(-1);
     const el = h("article", { class: `conv ${r.state}`, "aria-label": d.name },
       h("div", { class: "conv-head" }, face(lookOf(d), MOOD[r.state]),
-        h("div", {}, d.unnamed && !mine ? rename(d) : h("h3", {}, d.name), h("p", { class: "hint" }, [r.state === "out" ? `Out: ${d.outReason ?? "can't beat it"}` : STATES[r.state], d.city].filter(Boolean).join(", ")))),
+        h("div", {}, d.unnamed && !mine ? rename(d) : h("h3", {}, d.name), h("p", { class: "hint" }, [r.state === "out" ? `Out: ${d.outReason ?? "can't beat it"}` : STATES[r.state], d.address ? null : d.city].filter(Boolean).join(", ")))),
+      (d.address || d.phone) && h("p", { class: "hint where" }, d.address && h("a", { href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${d.name}, ${d.address}`)}`, target: "_blank", rel: "noopener" }, d.address), d.phone && h("a", { href: `tel:${d.phone.replace(/\D/g, "")}` }, d.phone)),
       history(r),
       r.state === "waiting" && r.lastAsk.replyBy && h("p", { class: "hint" }, `You asked for an answer by ${new Date(r.lastAsk.replyBy).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric" })}.`));
     if (mine) return el;
@@ -354,6 +362,7 @@ export function showCompete(root, { onCheck }) {
     return h("div", { class: "next me" },
       draft && h("div", { class: "why" }, h("p", {}, h("b", {}, draft.move)), h("p", {}, draft.why), draft.watchOut && h("p", { class: "problem" }, `Watch out: ${draft.watchOut}`), draft.ifTheySayNo && h("p", { class: "hint" }, `If they say no: ${draft.ifTheySayNo}`), h("p", { class: "hint" }, costLine(draft.spent))),
       box,
+      !d.email && page && h("p", { class: "hint" }, "We don't have an email for them. Copy this into the contact form on their site."),
       h("div", { class: "row end" },
         h("button", { class: "main", onclick: () => copyText(box.value, box) }, "Copy"), mail,
         page && h("a", { class: "button", href: page, target: "_blank", rel: "noopener" }, d.contactPage ? "Open their form" : "Open their site"),
@@ -426,6 +435,8 @@ export function showCompete(root, { onCheck }) {
 
   // ---------- Finding dealers and listed deals ----------
 
+  let byHand = false; // is "Add one yourself" open?
+
   function drawFind() {
     if (mine) return fill(find);
     const fields = { name: "", email: "", website: "" };
@@ -437,7 +448,7 @@ export function showCompete(root, { onCheck }) {
       if (fields.website && !website) return toast("That website doesn't look right");
       set({ ...board, dealers: [...board.dealers, newDealer({ name: fields.name, email: fields.email, website })] });
       drawFind();
-      find.querySelector("input").focus();
+      find.querySelector(".by-hand input").focus();
     };
     const place = h("div");
     const w = () => board.want;
@@ -458,17 +469,50 @@ export function showCompete(root, { onCheck }) {
       drawFind();
       find.querySelector(".found").replaceChildren(h("p", {}, result.note), h("p", { class: "hint" }, `Check each one before you write to it. ${costLine(result.spent)}`));
     };
+    const results = h("div", { class: "results-near", "aria-live": "polite" });
+    // Look up the nearest dealers in the list that comes with the page.
+    const lookUp = async () => {
+      let near, date;
+      fill(results, h("p", { class: "busy" }, "Looking"));
+      try { [near, date] = await Promise.all([findNearby(w()), listDate().catch(() => null)]); } catch (e) { return fill(results, h("p", { class: "problem", role: "alert" }, e.message)); }
+      const has = new Set(board.dealers.map((d) => d.name.toLowerCase()));
+      const fresh = near.filter((d) => !has.has(d.name.toLowerCase()));
+      const miles = w().radius || 50;
+      if (!fresh.length) return fill(results, h("p", {}, near.length ? "Every dealer we know of in that area is already on your board." : `We found no ${w().make} dealers within ${miles} miles. Try a bigger distance.`));
+      // Asking eight is plenty. More than that is a lot of replies to keep up with.
+      const ticks = new Map(fresh.map((d, i) => [d, i < 8]));
+      const button = h("button", { class: "main", onclick: () => {
+        const chosen = fresh.filter((d) => ticks.get(d));
+        set({ ...board, dealers: [...board.dealers, ...chosen.map(({ miles: away, ...d }, i) => newDealer(d, i))] });
+        drawFind();
+        status.scrollIntoView({ block: "center" });
+      } });
+      const more = fresh.length > 10 && h("button", { class: "link", onclick: () => { results.querySelector(".nearby").classList.add("all"); more.remove(); } }, `Show ${fresh.length - 10} more`);
+      const count = () => { const n = [...ticks.values()].filter(Boolean).length; button.textContent = n ? `Add ${n === 1 ? "this dealer" : `these ${n} dealers`}` : "Tick at least one"; button.disabled = !n; };
+      count();
+      fill(results, h("p", {}, h("b", {}, `${fresh.length} ${w().make} ${fresh.length === 1 ? "dealer" : "dealers"} within ${miles} miles`)),
+        h("div", { class: "nearby", role: "group", "aria-label": "Dealers near you" }, fresh.map((d) => { const id = newId(); return h("div", { class: "finding know" },
+          h("input", { id, type: "checkbox", checked: ticks.get(d), onchange: (e) => { ticks.set(d, e.target.checked); count(); } }),
+          h("label", { for: id }, h("b", {}, d.name), h("span", {}, `${Math.max(1, Math.round(d.miles))} miles. ${d.address}`), h("span", {}, [d.phone, d.email, !d.email && !d.website && "phone only"].filter(Boolean).join(", "))),
+          d.website && h("a", { href: d.website, target: "_blank", rel: "noopener" }, "Site")); })),
+        h("div", { class: "row" }, button, more),
+        h("p", { class: "hint" }, "From ", h("a", { href: "https://overturemaps.org", target: "_blank", rel: "noopener" }, "Overture Maps"), `${date ? `, list updated ${date}` : ""}. Some may have moved or closed, so check their site before you write.`));
+    };
     const dealBoxes = { title: "", detail: "", url: "" };
     const dealInput = (key, label, hint) => { const id = newId(); return h("div", { class: "field wide" }, h("label", { for: id }, label), h("input", { id, type: "text", placeholder: hint, oninput: (e) => { dealBoxes[key] = e.target.value.trim(); } })); };
     let sure = false;
 
     fill(find,
-      h("section", { class: "card" }, h("h2", {}, "2. Add dealers"),
-        loadKey() ? h("button", { class: "main", onclick: ask }, "Find dealers and deals with Claude") : null, place, h("div", { class: "found" }),
-        h("div", { class: "row small" }, h("button", { onclick: () => search("map") }, "Look on a map"), h("button", { onclick: () => search("web") }, "Search for listed deals")),
+      h("section", { class: "card" }, h("h2", {}, "2. Find dealers"),
+        h("p", {}, "We look up the dealers in your area, with their address, phone and website. Then you get a message for each one, ready to send."),
+        h("button", { class: "main look-up", onclick: lookUp }, "Find dealers near me"), results,
+        loadKey() ? h("button", { onclick: ask }, "Find dealers and deals with Claude") : null, place, h("div", { class: "found" }),
+        h("details", { class: "by-hand", open: byHand, ontoggle: (e) => { byHand = e.target.open; } }, h("summary", {}, "Add one yourself"),
+        h("div", { class: "row small" }, h("button", { onclick: () => search("map") }, "Look on a map")),
         h("div", { class: "fields" }, input("name", "Dealer's name", "Main Street Motors"), input("email", "Email", "optional"), input("website", "Website or contact form", "optional")),
-        h("button", { class: loadKey() ? "" : "main", onclick: add }, "Add dealer")),
+        h("button", { onclick: add }, "Add dealer"))),
       h("section", { class: "card" }, h("h2", {}, "Deals you found online"), h("p", { class: "hint" }, "Tick one and your first messages will ask dealers to match it. Ads often leave out fees or need rebates you may not get, so an ad never counts as an offer here."),
+        h("div", { class: "row small" }, h("button", { onclick: () => search("web") }, "Search for listed deals")),
         board.deals.map((deal) => { const id = newId(); return h("div", { class: "finding know" }, h("input", { id, type: "checkbox", checked: !!deal.mention, onchange: (e) => { const on = e.target.checked; set({ ...board, deals: board.deals.map((x) => ({ ...x, mention: on && x === deal })) }); drawFind(); } }), h("label", { for: id }, h("b", {}, deal.title), h("span", {}, [deal.detail, deal.date].filter(Boolean).join(". "))), deal.url && h("a", { href: deal.url, target: "_blank", rel: "noopener" }, "Open")); }),
         h("details", {}, h("summary", {}, "Add one"), dealInput("title", "What is it?", "RAV4 XLE lease special"), dealInput("detail", "The numbers", "$299 a month, $2,999 due, 36 months"), dealInput("url", "Link", "optional"),
           h("button", { onclick: () => { if (!dealBoxes.title) return toast("Say what the deal is"); const url = dealBoxes.url ? web(dealBoxes.url) : null; if (dealBoxes.url && !url) return toast("That link doesn't look right"); set({ ...board, deals: [...board.deals, { ...dealBoxes, url }] }); drawFind(); } }, "Add deal"))),

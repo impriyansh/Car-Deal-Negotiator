@@ -10,7 +10,7 @@ Buying or leasing a car usually means comparing quotes that don't line up. One d
 
 **Check a quote.** Paste a dealer's email. You get the real monthly cost or the out-the-door price, the extras you can take off, the interest rate hidden in the payment, and a reply that's ready to send.
 
-**Make dealers compete.** Add dealers and paste in what they say. The board ranks every offer, writes the "can you beat this?" message for each dealer, and tells you when the bidding is over. Press "Watch an example" to see a made-up bidding war.
+**Make dealers compete.** Type in the car and your ZIP code, and it lists the dealers near you with their address, phone, website and, when there is one, a sales email. Pick the ones you want, send each the message it writes, and paste in what they say. The board ranks every offer, writes the "can you beat this?" message for each dealer, and tells you when the bidding is over. Press "Watch an example" to see a made-up bidding war.
 
 **Before you sign.** Compare the final paperwork with the deal you agreed to, line by line.
 
@@ -70,7 +70,7 @@ npm run dev
 | --- | --- |
 | `npm test` | Tests the math, the quote reader, the bidding rules and the plugin's script |
 | `npm run build` | Builds the page into `dist/` |
-| `npm run check:ui` | Uses the built page in a real browser at six sizes, with canned answers in place of Claude. Needs Playwright with Chromium |
+| `npm run check:ui` | Uses the built page in a real browser at six sizes, with canned answers in place of Claude. Needs Playwright with Chromium. `BROWSER=webkit` runs it in Safari's engine |
 | `npm run build:plugin` | Rebuilds the plugin's script after a change in `src/` |
 
 ## What's in here
@@ -81,11 +81,18 @@ src/reader.js     finds the numbers in a dealer's message
 src/checks.js     what's worth pushing on, and the paperwork check
 src/rounds.js     the bidding rules
 src/messages.js   the messages to dealers
+src/dealers.js    finds dealers near a ZIP code
 src/ai.js         the optional AI, with its tools
 src/view*.js      the three pages
 src/cli.js        the same rules as a command line tool, for the plugin
 plugin/           the Claude plugin
+public/dealers/   the list of dealers, one file per make
+tools/            makes that list
 ```
+
+## Where the dealer list comes from
+
+The list has about 18,000 US stores that sell new cars. It's made from the open [Overture Maps](https://overturemaps.org) places data by [make-dealers.py](tools/make-dealers.py), and the [sources and licenses](public/dealers/SOURCES.md) are next to it. It comes with the page, so your ZIP code never leaves your browser. About one store in eight has a shared sales email in the data. For the rest you get the website or phone number, and the message goes in their contact form. The list isn't complete, and some stores may have moved or closed.
 
 ## Where the advice comes from
 
